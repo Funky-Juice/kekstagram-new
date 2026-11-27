@@ -50,7 +50,7 @@ const readBrowserOpenConfig = () => {
 };
 
 
-const serve = serveStatic(webpackConfig.devServer.contentBase, {
+const serve = serveStatic(webpackConfig.output.path, {
   'index': ['index.html', 'index.htm']
 });
 const app = express();
