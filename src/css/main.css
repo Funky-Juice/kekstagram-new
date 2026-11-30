@@ -50,8 +50,8 @@ body {
 
 .filters-radio {
   position: absolute;
-  right: -100px;
-  left: -100px;
+
+  visibility: hidden;
 }
 
 .filters-radio:checked + .filters-item {
