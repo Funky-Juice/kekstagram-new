@@ -18,11 +18,11 @@ function createPictureElement(item, i) {
     clearTimeout(timerID);
     templateElement.getElementsByTagName('img')[0].src = evt.target.src;
   }
-  contentImg.onError = function() {
+  contentImg.onerror = function() {
     templateElement.classList.add('picture-load-failure');
-  }
+  };
 
-  contentImg.src = item.url;
+  contentImg.src = item.preview || item.url;
 
   var timerID = setTimeout(function() {
     templateElement.classList.add('picture-load-failure');

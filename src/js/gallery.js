@@ -1,5 +1,7 @@
 'use strict';
 
+var VIDEO_URL = /\.(mp4|webm|ogg)$/i;
+
 var Gallery = function() {
   // Массив объектов для отображения
   this.pictures = [];
@@ -11,6 +13,8 @@ var Gallery = function() {
   this.galleryContainer = document.querySelector('.gallery-overlay');
   this.galleryClose = this.galleryContainer.querySelector('.gallery-overlay-close');
   this.galleryImage = this.galleryContainer.querySelector('.gallery-overlay-image');
+  this.galleryPreview = this.galleryContainer.querySelector('.gallery-overlay-preview');
+  this.galleryVideo = null;
   this.galleryLikes = this.galleryContainer.querySelector('.likes-count');
   this.galleryComments = this.galleryContainer.querySelector('.comments-count');
 }
@@ -43,23 +47,17 @@ Gallery.prototype = {
       if (evt.keyCode === 32) {
         evt.preventDefault();
 
-        if (pictureNum == self.pictures.length - 1) {
-          pictureNum = 0;
-        }
-        pictureNum++;
+        pictureNum = (pictureNum + 1) % self.pictures.length;
         self.setActivePicture(pictureNum);
       }
     };
 
     window.addEventListener('keydown', this.onNextKeydownHandler);
 
-    this.galleryImage.onclick = function () {
-      if (pictureNum == self.pictures.length - 1) {
-        pictureNum = 0;
-      }
-      pictureNum++;
+    this.galleryImage.onclick = function() {
+      pictureNum = (pictureNum + 1) % self.pictures.length;
       self.setActivePicture(pictureNum);
-    }
+    };
 
     this.galleryContainer.classList.remove('invisible');
 
@@ -67,6 +65,7 @@ Gallery.prototype = {
   },
 
   hide: function() {
+    this.removeVideo();
     this.galleryContainer.classList.add('invisible');
 
     this.galleryClose.onclick = null;
@@ -77,10 +76,47 @@ Gallery.prototype = {
   },
 
   setActivePicture: function(pictureNum) {
+    var picture = this.pictures[pictureNum];
+
     this.activePicture = pictureNum;
-    this.galleryImage.src = this.pictures[pictureNum].url;
-    this.galleryLikes.innerText = this.pictures[pictureNum].likes;
-    this.galleryComments.innerText = this.pictures[pictureNum].comments;
+    this.removeVideo();
+
+    if (VIDEO_URL.test(picture.url)) {
+      this.showVideo(picture);
+    } else {
+      this.galleryImage.style.display = '';
+      this.galleryImage.src = picture.url;
+    }
+
+    this.galleryLikes.innerText = picture.likes;
+    this.galleryComments.innerText = picture.comments;
+  },
+
+  showVideo: function(picture) {
+    var video = document.createElement('video');
+
+    video.className = 'gallery-overlay-video';
+    video.controls = true;
+    video.autoplay = true;
+    video.poster = picture.preview || '';
+    video.src = picture.url;
+
+    this.galleryImage.style.display = 'none';
+    this.galleryPreview.insertBefore(video, this.galleryImage);
+    this.galleryVideo = video;
+  },
+
+  removeVideo: function() {
+    var video = this.galleryVideo;
+
+    if (!video) {
+      return;
+    }
+
+    video.pause();
+    video.src = '';
+    video.remove();
+    this.galleryVideo = null;
   }
 }
 
