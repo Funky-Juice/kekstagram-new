@@ -10,19 +10,24 @@ var templateContent = 'content' in template ? template.content : template;
 
 // Создаём блок фотографии на основе шаблона
 function createPictureElement(item, i) {
-  var templateElement =  templateContent.querySelector('.picture').cloneNode(true);
+  var templateElement = templateContent.querySelector('.picture').cloneNode(true);
+  var pictureImg = templateElement.getElementsByTagName('img')[0];
 
   var contentImg = new Image();
 
   contentImg.onload = function(evt) {
     clearTimeout(timerID);
-    templateElement.getElementsByTagName('img')[0].src = evt.target.src;
+    pictureImg.src = evt.target.src;
   }
   contentImg.onerror = function() {
     templateElement.classList.add('picture-load-failure');
   };
 
   contentImg.src = item.preview || item.url;
+
+  if (item.filter) {
+    pictureImg.classList.add(item.filter);
+  }
 
   var timerID = setTimeout(function() {
     templateElement.classList.add('picture-load-failure');

@@ -50,7 +50,21 @@ var renderPictures = function(pictures) {
 };
 
 var updatePictures = function() {
-  renderPictures(getSortedPictures(picturesData, activeFilter));
+  var sorted = getSortedPictures(picturesData, activeFilter);
+  renderPictures(sorted);
+  return sorted;
+};
+
+// Локальная загрузка живёт только в памяти: кладём в общий список и показываем текущей сортировкой
+var addPicture = function(picture) {
+  picturesData.push(picture);
+
+  var sorted = updatePictures();
+  var card = picturesContainer.children[sorted.indexOf(picture)];
+
+  if (card) {
+    card.scrollIntoView();
+  }
 };
 
 var onFiltersChange = function() {
@@ -63,7 +77,7 @@ var onFiltersChange = function() {
 };
 
 utilities.loadData(DATA_URL, function(data) {
-  picturesData = data;
+  picturesData = data.concat(picturesData);
   var checked = filtersForm.querySelector('input[name="filter"]:checked');
   if (checked) {
     activeFilter = checked.value;
@@ -73,4 +87,4 @@ utilities.loadData(DATA_URL, function(data) {
   filtersForm.classList.remove('hidden');
 });
 
-module.exports = renderPictures;
+module.exports = addPicture;

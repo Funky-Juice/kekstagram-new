@@ -81,6 +81,11 @@ Gallery.prototype = {
     this.activePicture = pictureNum;
     this.removeVideo();
 
+    this.galleryImage.className = 'gallery-overlay-image';
+    if (picture.filter) {
+      this.galleryImage.classList.add(picture.filter);
+    }
+
     if (VIDEO_URL.test(picture.url)) {
       this.showVideo(picture);
     } else {
@@ -95,7 +100,7 @@ Gallery.prototype = {
   showVideo: function(picture) {
     var video = document.createElement('video');
 
-    video.className = 'gallery-overlay-video';
+    video.className = 'gallery-overlay-video' + (picture.filter ? ' ' + picture.filter : '');
     video.controls = true;
     video.autoplay = true;
     video.poster = picture.preview || '';

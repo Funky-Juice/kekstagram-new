@@ -263,15 +263,41 @@ filterForm.onreset = function(evt) {
  */
 var filterToCookie;
 
+// На ленту попадает только эффект превью: «Оригинал» — без класса
+var getSelectedFilterClass = function() {
+  if (filterImage.classList.contains('filter-chrome')) {
+    return 'filter-chrome';
+  }
+
+  if (filterImage.classList.contains('filter-sepia')) {
+    return 'filter-sepia';
+  }
+
+  if (filterImage.classList.contains('filter-marvin')) {
+    return 'filter-marvin';
+  }
+
+  return '';
+};
+
 filterForm.onsubmit = function(evt) {
   evt.preventDefault();
 
   var utilities = require('./utilities');
+  var addPicture = require('./pictures');
 
   // Записываем выбранный фильтр в куки
   if(filterToCookie) {
     window.Cookies.set('upload-filter', filterToCookie, {expires: utilities.cookieExpire()});
   }
+
+  addPicture({
+    url: filterImage.src,
+    likes: 0,
+    comments: 0,
+    created: Date.now(),
+    filter: getSelectedFilterClass()
+  });
 
   cleanupResizer();
   updateBackground();
