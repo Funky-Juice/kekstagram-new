@@ -32,21 +32,16 @@ var Resizer = function(image) {
      */
     var INITIAL_SIDE_RATIO = 0.75;
 
-    // Размер меньшей стороны изображения.
-    var side = Math.min(
-        this._container.width * INITIAL_SIDE_RATIO,
-        this._container.height * INITIAL_SIDE_RATIO);
+    // Сторона — 3/4 меньшей стороны фото, но не больше 3/4 меньшей
+    // стороны холста, чтобы штриховая рамка помещалась на экране.
+    var imageMinSide = Math.min(this._image.naturalWidth, this._image.naturalHeight);
+    var canvasMinSide = Math.min(this._container.width, this._container.height);
+    var side = Math.round(Math.min(imageMinSide, canvasMinSide) * INITIAL_SIDE_RATIO);
 
-    // Изначально предлагаемое кадрирование — часть по центру с размером в 3/4
-    // от размера меньшей стороны.
-
-    // this._resizeConstraint = new Square(
-    //     this._container.width / 2 - side / 2,
-    //     this._container.height / 2 - side / 2,
-    //     side);
+    // Квадрат стоит по центру исходного фото.
     this._resizeConstraint = new Square(
-      this._image.naturalWidth / 2 - side / 2,
-      this._image.naturalHeight / 2 - side / 2,
+      Math.round((this._image.naturalWidth - side) / 2),
+      Math.round((this._image.naturalHeight - side) / 2),
       side);
 
     // Отрисовка изначального состояния канваса.
