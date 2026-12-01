@@ -1,18 +1,40 @@
 'use strict';
 
 var createPictureElement = require('./createPictureElem');
-var utilities = require('./utilities');
 var Gallery = require('./gallery');
 
-var DATA_URL = 'http://localhost:1507/api/pictures';
+var picturesSource = require('../../bin/data/data.json');
+
 var FILTER_DELAY = 300;
+var TWO_WEEKS = 2 * 7 * 24 * 60 * 60 * 1000;
+// Фиксированная точка: одно и то же фото всегда получает одну дату
+var CREATED_ORIGIN = Date.UTC(2016, 0, 1);
 var picturesContainer = document.querySelector('.pictures');
 var filtersForm = document.querySelector('.filters');
-var picturesData = [];
 var activeFilter = 'popular';
 var filterTimer;
 
 filtersForm.classList.add('hidden');
+
+// Метка из url в диапазоне двух недель от фиксированной точки
+var getStableCreated = function(url) {
+  var hash = 0;
+
+  for (var i = 0; i < url.length; i++) {
+    hash = ((hash << 5) - hash) + url.charCodeAt(i);
+    hash |= 0;
+  }
+
+  return CREATED_ORIGIN + ((hash >>> 0) % TWO_WEEKS);
+};
+
+var picturesData = picturesSource.map(function(item) {
+  if (item.created) {
+    return item;
+  }
+
+  return Object.assign({created: getStableCreated(item.url)}, item);
+});
 
 // Популярные — по лайкам, новые — по дате, обсуждаемые — по комментариям
 var getSortedPictures = function(pictures, filter) {
@@ -76,15 +98,12 @@ var onFiltersChange = function() {
   }, FILTER_DELAY);
 };
 
-utilities.loadData(DATA_URL, function(data) {
-  picturesData = data.concat(picturesData);
-  var checked = filtersForm.querySelector('input[name="filter"]:checked');
-  if (checked) {
-    activeFilter = checked.value;
-  }
-  updatePictures();
-  filtersForm.addEventListener('change', onFiltersChange);
-  filtersForm.classList.remove('hidden');
-});
+var checkedFilter = filtersForm.querySelector('input[name="filter"]:checked');
+if (checkedFilter) {
+  activeFilter = checkedFilter.value;
+}
+updatePictures();
+filtersForm.addEventListener('change', onFiltersChange);
+filtersForm.classList.remove('hidden');
 
 module.exports = addPicture;
