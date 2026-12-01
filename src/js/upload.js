@@ -75,34 +75,111 @@ var topIndent = document.getElementById('resize-y');
 var constraintSide = document.getElementById('resize-size');
 var fwdButton = document.getElementById('resize-fwd');
 
-leftIndent.value = 0;
-topIndent.value = 0;
-constraintSide.value = 200;
+/**
+ * Сколько ответов resizerchange ещё пришли из полей формы.
+ * Пока счётчик больше нуля, событие не перезаписывает поле под курсором.
+ * @type {number}
+ */
+var formSyncDepth = 0;
 
-leftIndent.oninput = function() {
+/**
+ * Целое из поля кадрирования. Пустая строка и нечисло — null.
+ * @param {HTMLInputElement} input
+ * @return {?number}
+ */
+var readResizeValue = function(input) {
+  var value = input.value.trim();
+
+  if (value === '') {
+    return null;
+  }
+
+  var number = Number(value);
+
+  if (!isFinite(number)) {
+    return null;
+  }
+
+  return Math.round(number);
+};
+
+/**
+ * Пишет кадр в поля, только если строка там другая, и проверяет «Далее».
+ */
+var syncFieldsFromResizer = function() {
+  var constraint = currentResizer.getConstraint();
+  var values = [
+    [leftIndent, String(Math.round(constraint.x))],
+    [topIndent, String(Math.round(constraint.y))],
+    [constraintSide, String(Math.round(constraint.side))]
+  ];
+
+  values.forEach(function(pair) {
+    if (pair[0].value !== pair[1]) {
+      pair[0].value = pair[1];
+    }
+  });
+
   resizeFormIsValid();
-}
-topIndent.oninput = function() {
-  resizeFormIsValid();
-}
-constraintSide.oninput = function() {
-  resizeFormIsValid();
-}
+};
 
 var resizeFormIsValid = function() {
-  if (
-    (+leftIndent.value + +constraintSide.value <= currentResizer._image.naturalWidth)
-    && (+topIndent.value + +constraintSide.value <= currentResizer._image.naturalHeight)
-    && leftIndent.value >= 0
-    && topIndent.value >= 0
-  ) {
+  var x = readResizeValue(leftIndent);
+  var y = readResizeValue(topIndent);
+  var side = readResizeValue(constraintSide);
+  var image = currentResizer && currentResizer._image;
+  var valid = image &&
+    x !== null &&
+    y !== null &&
+    side !== null &&
+    x >= 0 &&
+    y >= 0 &&
+    side >= 1 &&
+    x + side <= image.naturalWidth &&
+    y + side <= image.naturalHeight;
+
+  if (valid) {
     fwdButton.removeAttribute('disabled');
-    return true;
   } else {
     fwdButton.setAttribute('disabled', true);
-    return false;
   }
+
+  return valid;
 };
+
+/**
+ * Пустой и нечисловой ввод не двигает кадр. Валидные целые сразу
+ * становятся рамкой на холсте.
+ */
+var onResizeControlInput = function() {
+  if (!resizeFormIsValid()) {
+    return;
+  }
+
+  formSyncDepth++;
+  currentResizer.setConstraint(
+    readResizeValue(leftIndent),
+    readResizeValue(topIndent),
+    readResizeValue(constraintSide)
+  );
+};
+
+leftIndent.oninput = onResizeControlInput;
+topIndent.oninput = onResizeControlInput;
+constraintSide.oninput = onResizeControlInput;
+
+window.addEventListener('resizerchange', function() {
+  if (!currentResizer) {
+    return;
+  }
+
+  if (formSyncDepth > 0) {
+    formSyncDepth--;
+    return;
+  }
+
+  syncFieldsFromResizer();
+});
 
 /**
  * Форма загрузки изображения.
@@ -338,3 +415,4 @@ filterForm.onchange = function() {
 
 cleanupResizer();
 updateBackground();
+resizeFormIsValid();
