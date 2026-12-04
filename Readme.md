@@ -1,20 +1,39 @@
-# Личный проект «Кекстаграм» [![Build status][travis-image]][travis-url] [![Dependency status][dependency-image]][dependency-url]
+# Кекстаграм
 
-* Студент: [Сергей Иншаков](https://up.htmlacademy.ru/javascript/4/user/59949)
-* Наставник: [без наставника]
+Учебный проект: личный проект курса «[Базовый JavaScript](https://htmlacademy.ru/intensive/javascript)» от [HTML Academy](https://htmlacademy.ru).
 
----
+Автор: Сергей Иншаков.
 
-_Не удаляйте и не обращайте внимание на файлы:_<br>
-_`.editorconfig`, `.eslintignore`, `.eslintrc`, `.gitignore`, `.travis.yml`, `package.json`._
+## О проекте
 
----
+Локальная демо-лента фотографий «Кекстаграм». Сборка на webpack, сервер для разработки — Express. Публикации на сервер нет: лента живёт в браузере.
 
-<a href="https://htmlacademy.ru/intensive/javascript"><img align="left" width="50" height="50" title="HTML Academy" src="https://up.htmlacademy.ru/static/img/intensive/javascript/logo-for-github.svg"></a>
+- Данные берутся из [`bin/data/data.json`](bin/data/data.json).
+- Фильтры ленты: **Популярные** (по лайкам), **Новые** (по стабильной дате, вычисленной из url фото), **Обсуждаемые** (по числу комментариев). Смена фильтра применяется с задержкой 300 мс.
+- Полноэкранная галерея показывает фото и видео (mp4, webm, ogg), лайки и комментарии. Esc и Enter закрывают галерею, пробел переключает на следующий снимок.
+- Загрузка своего снимка: кадрирование, фильтры «оригинал», chrome, sepia и marvin. Последний выбранный фильтр сохраняется в cookie. Карточка появляется только в памяти текущей страницы и пропадает после перезагрузки.
 
-Репозиторий создан для обучения на интенсивном онлайн‑курсе «[Базовый JavaScript](https://htmlacademy.ru/intensive/javascript)» от [HTML Academy](https://htmlacademy.ru).
+## Требования
 
-[travis-image]: https://travis-ci.org/htmlacademy-javascript/59949-kekstagram.svg?branch=master
-[travis-url]: https://travis-ci.org/htmlacademy-javascript/59949-kekstagram
-[dependency-image]: https://david-dm.org/htmlacademy-javascript/59949-kekstagram.svg?style=flat-square
-[dependency-url]: https://david-dm.org/htmlacademy-javascript/59949-kekstagram
+Node.js 24 или новее (поле `engines` в [`package.json`](package.json)).
+
+## Запуск
+
+```bash
+npm install
+npm start
+```
+
+Сервер разработки открывается на [http://localhost:1507](http://localhost:1507).
+
+Сборка в каталог `build`:
+
+```bash
+npm run build
+```
+
+Проверка кода ESLint по каталогу `src`:
+
+```bash
+npm test
+```
